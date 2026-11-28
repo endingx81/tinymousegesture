@@ -92,149 +92,68 @@ class BackgroundManager {
 
   setupContextMenus() {
     chrome.contextMenus.create({
-      id: 'searchParent',
-      title: getMessage('searchContextMenuTitle'),
+      id: 'searchWithPrefix',
+      title: getMessage('searchWithPrefixDefaultLabel', '%s'),
       contexts: ['selection']
     }, () => {
       if (chrome.runtime.lastError) {
-        console.error("Parent context menu creation failed: ", chrome.runtime.lastError.message);
-        return;
+        console.error("searchWithPrefix context menu creation failed: ", chrome.runtime.lastError.message);
+      } else {
+        this.updateContextMenu();
       }
-      chrome.contextMenus.create({
-        id: 'searchWithPrefix',
-        title: getMessage('searchWithPrefixDefaultLabel', '%s'),
-        contexts: ['selection'],
-        parentId: 'searchParent'
-      }, () => {
-          if (chrome.runtime.lastError) {
-            console.error("searchWithPrefix context menu creation failed: ", chrome.runtime.lastError.message);
-          } else {
-              this.updateContextMenu();
-          }
-      });
-
-      chrome.contextMenus.create({
-        id: 'searchSubtitleCat',
-        title: getMessage('searchOnSubtitleCat', '%s'),
-        contexts: ['selection'],
-        parentId: 'searchParent'
-      }, () => {
-          if (chrome.runtime.lastError) {
-              console.error("searchSubtitleCat context menu creation failed: ", chrome.runtime.lastError.message);
-          }
-      });
-
-      chrome.contextMenus.create({
-        id: 'searchGoogleRemove',
-        title: getMessage('searchGoogleRemoveLabel', '%s'),
-        contexts: ['selection'],
-        parentId: 'searchParent'
-      }, () => {
-          if (chrome.runtime.lastError) {
-              console.error("searchGoogleRemove context menu creation failed: ", chrome.runtime.lastError.message);
-          }
-      });
-
-      // Supjav 검색 메뉴 추가
-      chrome.contextMenus.create({
-        id: 'searchSupjav',
-        title: getMessage('searchOnSupjav', '%s'),
-        contexts: ['selection'],
-        parentId: 'searchParent'
-      }, () => {
-          if (chrome.runtime.lastError) {
-              console.error("searchSupjav context menu creation failed: ", chrome.runtime.lastError.message);
-          }
-      });
-
-      // JAVHD 검색 메뉴 추가
-      chrome.contextMenus.create({
-        id: 'searchJavHD',
-        title: getMessage('searchOnJavHD', '%s'),
-        contexts: ['selection'],
-        parentId: 'searchParent'
-      }, () => {
-          if (chrome.runtime.lastError) {
-              console.error("searchJavHD context menu creation failed: ", chrome.runtime.lastError.message);
-          }
-      });
     });
 
-    // Base64 디코딩 메뉴 추가
     chrome.contextMenus.create({
-      id: 'base64Decode',
-      title: getMessage('base64DecodeMenuTitle'),
+      id: 'searchSubtitleCat',
+      title: getMessage('searchOnSubtitleCat', '%s'),
       contexts: ['selection']
     }, () => {
       if (chrome.runtime.lastError) {
-        console.error("base64Decode context menu creation failed: ", chrome.runtime.lastError.message);
+        console.error("searchSubtitleCat context menu creation failed: ", chrome.runtime.lastError.message);
+      }
+    });
+
+    chrome.contextMenus.create({
+      id: 'searchGoogleRemove',
+      title: getMessage('searchGoogleRemoveLabel', '%s'),
+      contexts: ['selection']
+    }, () => {
+      if (chrome.runtime.lastError) {
+        console.error("searchGoogleRemove context menu creation failed: ", chrome.runtime.lastError.message);
+      }
+    });
+
+    // Supjav 검색 메뉴 추가
+    chrome.contextMenus.create({
+      id: 'searchSupjav',
+      title: getMessage('searchOnSupjav', '%s'),
+      contexts: ['selection']
+    }, () => {
+      if (chrome.runtime.lastError) {
+        console.error("searchSupjav context menu creation failed: ", chrome.runtime.lastError.message);
+      }
+    });
+
+    // JAVHD 검색 메뉴 추가
+    chrome.contextMenus.create({
+      id: 'searchJavHD',
+      title: getMessage('searchOnJavHD', '%s'),
+      contexts: ['selection']
+    }, () => {
+      if (chrome.runtime.lastError) {
+        console.error("searchJavHD context menu creation failed: ", chrome.runtime.lastError.message);
       }
     });
 
     if (!chrome.contextMenus.onClicked.hasListener(this.handleContextMenuClick)) {
-        chrome.contextMenus.onClicked.addListener(this.handleContextMenuClick.bind(this));
-    }
-  }
-
-  decodeBase64(input) {
-    if (!input || typeof input !== 'string') return null;
-    let cleaned = input.trim().replace(/\s+/g, '');
-    if (!cleaned) return null;
-    try {
-      cleaned = decodeURIComponent(cleaned);
-    } catch(e) {}
-    const commaIdx = cleaned.indexOf(',');
-    if (cleaned.startsWith('data:') && commaIdx !== -1) {
-      cleaned = cleaned.slice(commaIdx + 1);
-    }
-    cleaned = cleaned.replace(/-/g, '+').replace(/_/g, '/');
-    while (cleaned.length % 4 !== 0) cleaned += '=';
-    try {
-      const binStr = atob(cleaned);
-      const bytes = Uint8Array.from(binStr, c => c.charCodeAt(0));
-      return new TextDecoder('utf-8').decode(bytes);
-    } catch (e) {
-      try { return atob(cleaned); } catch (err) { return null; }
-    }
-  }
-
-  handleBase64Decode(selectionText, tab) {
-    const decoded = this.decodeBase64(selectionText);
-    const isUrl = decoded ? /^(https?:\/\/|magnet:\?)/i.test(decoded.trim()) : false;
-
-    if (!decoded) {
-      if (tab && tab.id) {
-        chrome.tabs.sendMessage(tab.id, {
-          action: 'showBase64Result',
-          success: false,
-          error: getMessage('base64Invalid')
-        }).catch(() => {});
-      }
-      return;
-    }
-
-    if (tab && tab.id) {
-      chrome.tabs.sendMessage(tab.id, {
-        action: 'showBase64Result',
-        success: true,
-        original: selectionText,
-        decoded: decoded,
-        isUrl: isUrl
-      }).catch((err) => {
-        // Fallback for pages where content script cannot run (e.g. chrome://)
-        if (isUrl && /^https?:\/\//i.test(decoded.trim())) {
-          chrome.tabs.create({ url: decoded.trim() });
-        }
-      });
+      chrome.contextMenus.onClicked.addListener(this.handleContextMenuClick.bind(this));
     }
   }
 
   handleContextMenuClick(info, tab) {
     if (!info.selectionText) return;
 
-    if (info.menuItemId === 'base64Decode') {
-      this.handleBase64Decode(info.selectionText, tab);
-    } else if (info.menuItemId === 'searchWithPrefix') {
+    if (info.menuItemId === 'searchWithPrefix') {
       this.handlePrefixSearch(info.selectionText);
     } else if (info.menuItemId === 'searchSubtitleCat') {
       const searchUrl = `https://www.subtitlecat.com/index.php?search=${encodeURIComponent(info.selectionText)}`;
