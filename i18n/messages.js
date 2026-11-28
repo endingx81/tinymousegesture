@@ -28,7 +28,15 @@ const messages = {
     dcRedirectDescription: "Automatically redirects mobile DCInside URLs to desktop version",
     bookmarkCleanerTitle: "Bookmark Health Check & Clean",
     bookmarkCleanerDesc: "Clean dead links & suspended accounts",
-    bookmarkCleanerOpenBtn: "Open"
+    bookmarkCleanerOpenBtn: "Open",
+    base64DecodeMenuTitle: "Base64 → Text (Decode)",
+    base64DecodeTitle: "Base64 → Text (Decode)",
+    base64InputPlaceholder: "Paste Base64 string",
+    base64DecodeBtn: "Decode",
+    base64CopyBtn: "Copy",
+    base64OpenBtn: "Open Link",
+    base64Copied: "✓ Copied to clipboard",
+    base64Invalid: "Invalid Base64 string"
   },
   ko: {
     extensionName: "마우스 제스처 & 복사방지 해제",
@@ -56,7 +64,15 @@ const messages = {
     dcRedirectDescription: "모바일 디시인사이드 URL을 자동으로 데스크탑 버전으로 변환합니다",
     bookmarkCleanerTitle: "즐겨찾기 검사 및 정리",
     bookmarkCleanerDesc: "죽은 사이트 및 차단/삭제된 계정 정리",
-    bookmarkCleanerOpenBtn: "정리 도구 열기"
+    bookmarkCleanerOpenBtn: "정리 도구 열기",
+    base64DecodeMenuTitle: "Base64 → 텍스트 (디코딩)",
+    base64DecodeTitle: "Base64 → 텍스트 (디코딩)",
+    base64InputPlaceholder: "Base64 문자열 붙여넣기",
+    base64DecodeBtn: "디코딩",
+    base64CopyBtn: "복사",
+    base64OpenBtn: "링크 열기",
+    base64Copied: "✓ 클립보드에 복사됨",
+    base64Invalid: "유효한 Base64 형식이 아닙니다"
   },
   ja: {
     extensionName: "マウスジェスチャー & コピー保護解除",
@@ -80,7 +96,15 @@ const messages = {
     dcRedirectDescription: "モバイルDCInside URLを自動的にデスクトップ版にリダイレクトします",
     bookmarkCleanerTitle: "ブックマーク確認と整理",
     bookmarkCleanerDesc: "リンク切れや削除アカウントの整理",
-    bookmarkCleanerOpenBtn: "開く"
+    bookmarkCleanerOpenBtn: "開く",
+    base64DecodeMenuTitle: "Base64 → テキスト (デコード)",
+    base64DecodeTitle: "Base64 → テキスト (デコード)",
+    base64InputPlaceholder: "Base64文字列を貼り付け",
+    base64DecodeBtn: "デコード",
+    base64CopyBtn: "コピー",
+    base64OpenBtn: "リンクを開く",
+    base64Copied: "✓ クリップボードにコピーしました",
+    base64Invalid: "無効なBase64形式です"
   },
   zh: {
     extensionName: "鼠标手势 & 复制保护解除",
@@ -104,7 +128,15 @@ const messages = {
     dcRedirectDescription: "自动将移动端DCInside URL重定向到桌面版本",
     bookmarkCleanerTitle: "书签检查与清理",
     bookmarkCleanerDesc: "清理失效链接及封禁账号",
-    bookmarkCleanerOpenBtn: "打开"
+    bookmarkCleanerOpenBtn: "打开",
+    base64DecodeMenuTitle: "Base64 → 文本 (解码)",
+    base64DecodeTitle: "Base64 → 文本 (解码)",
+    base64InputPlaceholder: "粘贴 Base64 字符串",
+    base64DecodeBtn: "解码",
+    base64CopyBtn: "复制",
+    base64OpenBtn: "打开链接",
+    base64Copied: "✓ 已复制到剪贴板",
+    base64Invalid: "无效的 Base64 格式"
   },
   zh_TW: {
     extensionName: "滑鼠手勢 & 複製保護解除",
@@ -125,7 +157,15 @@ const messages = {
     dcRedirectDescription: "自動將行動版DCInside URL重新導向至桌面版本",
     bookmarkCleanerTitle: "書籤檢查與清理",
     bookmarkCleanerDesc: "清理失效連結及封禁帳號",
-    bookmarkCleanerOpenBtn: "開啟"
+    bookmarkCleanerOpenBtn: "開啟",
+    base64DecodeMenuTitle: "Base64 → 文字 (解碼)",
+    base64DecodeTitle: "Base64 → 文字 (解碼)",
+    base64InputPlaceholder: "貼上 Base64 字串",
+    base64DecodeBtn: "解碼",
+    base64CopyBtn: "複製",
+    base64OpenBtn: "開啟連結",
+    base64Copied: "✓ 已複製到剪貼簿",
+    base64Invalid: "無效的 Base64 格式"
   },
   es: {
     extensionName: "Gestos del Ratón & Bypass de Protección de Copia",

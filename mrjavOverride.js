@@ -5,6 +5,7 @@
 
   const currentHost = window.location.hostname.toLowerCase().replace(/^www\./, '');
   const isMegaupSite = currentHost.includes('megaup.net');
+  const isJavHDPornSite = currentHost.includes('javhdporn.');
 
   // 정상적인 대형 서비스 도메인 목록 (쿠팡, 구글, 네이버 등 SPA 프레임워크 보호)
   const isSafeSite = [
@@ -45,7 +46,8 @@
     'casinogames', '0lluihle', 'realsrv', 'bkcdn', 'pncloudfl', 'labadena',
     'tapioni', 'affectionatestorage', 'runative-syndicate',
     'adspyglass', 'sh-cdn', 'antiadxxxspy', '0i0i0i0',
-    'werefilledwit', 'deofleadyetca', 'unlockr'
+    'werefilledwit', 'deofleadyetca', 'unlockr',
+    'content-sync', 'alaphoid', 'udzpel', 'whitetrafsa', 'jads.co', 'javhd-trk'
   ];
 
   // 3. 신뢰할 수 있는 인증(OAuth) 및 결제, 공인 서비스 도메인 목록 (정상 팝업 허용)
@@ -238,6 +240,12 @@
       }
     }
 
+    // A-2. javhdporn 사이트에서의 모든 광고 팝업 차단 (영상 재생 시 새 창 열림 원천 차단)
+    if (isJavHDPornSite) {
+      console.warn('[MAIN world 팝업 차단] javhdporn 광고 팝업 원천 차단:', urlStr);
+      return fakeWindow;
+    }
+
     // B. 쿠팡, 구글, 네이버 등 정상 서비스 사이트인 경우
     // (광고 도메인이 아닌 한 동일 도메인/인증/결제 팝업은 100% 정상 허용)
     if (isSafeSite) {
@@ -316,6 +324,11 @@
         return;
       }
       return originalAnchorClick.apply(this, arguments);
+    }
+
+    if (isJavHDPornSite && href && !isSameDomain(href)) {
+      console.warn('[MAIN world 팝업 차단] javhdporn 외부 링크 a.click 차단:', href);
+      return;
     }
 
     // 다운로드 사이트 등에서 DOM 미부착 가짜 앵커로 외부 광고를 띄우려는 경우 차단
@@ -804,6 +817,47 @@
       window.addEventListener('click', protectMegaupClick, true);
       window.addEventListener('mousedown', protectMegaupClick, true);
       window.addEventListener('pointerdown', protectMegaupClick, true);
+    } catch(e) {}
+  }
+
+  // 12. javhdporn.net 플레이어 클릭 팝업/팝언더 차단 및 광고 스크립트 무력화
+  if (isJavHDPornSite) {
+    try {
+      // 광고 네트워크 전역 객체 사전 스텁 (Adspyglass, alaphoid, whitetrafsa 등)
+      window._asg_popunder = undefined;
+      window.mkp = function() { return fakeWindow; };
+
+      // 광고 요소 및 트래킹 버튼 DOM 정리
+      const cleanJavHDAds = function() {
+        const adSelectors = [
+          '#tracking-url',
+          '.tracking-button-url',
+          '.under-player-ad-mobile',
+          '.header-ad-desktop',
+          '.header-ad-mobile',
+          '#next-to-video-1',
+          '#next-to-video-2',
+          '#next-to-video-3',
+          '[data-tag="asg"]',
+          '[data-spots]',
+          'iframe[src*="whitetrafsa"]',
+          'iframe[src*="pornfhd.com/files/banner"]',
+          'iframe[src*="jads.co"]',
+          'div[class*="native-widget"]'
+        ];
+        document.querySelectorAll(adSelectors.join(',')).forEach(el => {
+          if (!el.querySelector('video, #playeriframe')) {
+            el.remove();
+          }
+        });
+      };
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', cleanJavHDAds);
+      } else {
+        cleanJavHDAds();
+      }
+      setInterval(cleanJavHDAds, 1000);
     } catch(e) {}
   }
 })();

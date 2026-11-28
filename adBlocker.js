@@ -13,6 +13,10 @@
   try {
     isMrJavSite = hostname.includes('mrjav.net') || (window.top && window.top.location.hostname.includes('mrjav.net'));
   } catch(e) {}
+  let isJavHDPornSite = false;
+  try {
+    isJavHDPornSite = hostname.includes('javhdporn.') || (window.top && window.top.location.hostname.includes('javhdporn.'));
+  } catch(e) {}
   
   const blockedDomains = [
     'stripchatgirls', 'stripchat', 'chaturbate', 'livejasmin', 'biotrck',
@@ -25,7 +29,8 @@
     'richpush', 'clickguard', 'zeroredirect', 'adrevenue', 'adsupply',
     'adcolony', 'taboola', 'outbrain', 'bet365', '1xbet',
     '0lluihle', 'realsrv', 'bkcdn', 'pncloudfl', 'labadena', 'tapioni', 'affectionatestorage', 'runative-syndicate',
-    'adspyglass', 'sh-cdn', 'antiadxxxspy', '0i0i0i0', 'werefilledwit', 'deofleadyetca', 'unlockr'
+    'adspyglass', 'sh-cdn', 'antiadxxxspy', '0i0i0i0', 'werefilledwit', 'deofleadyetca', 'unlockr',
+    'content-sync', 'alaphoid', 'udzpel', 'whitetrafsa', 'jads.co', 'javhd-trk'
   ];
 
   const allowedDownloadHosts = [
@@ -250,6 +255,32 @@
       `;
     }
 
+    // javhdporn.net 전용 스타일 (배너 광고, 팝업/팝언더 위젯 및 트래킹 버튼 숨김)
+    if (isJavHDPornSite) {
+      css += `
+        #tracking-url,
+        .tracking-button-url,
+        .under-player-ad-mobile,
+        .header-ad-desktop,
+        .header-ad-mobile,
+        #next-to-video-1,
+        #next-to-video-2,
+        #next-to-video-3,
+        [data-tag="asg"],
+        [data-spots],
+        iframe[src*="whitetrafsa"],
+        iframe[src*="pornfhd.com/files/banner"],
+        iframe[src*="jads.co"],
+        div[class*="native-widget"] {
+          display: none !important;
+          visibility: hidden !important;
+          opacity: 0 !important;
+          height: 0 !important;
+          pointer-events: none !important;
+        }
+      `;
+    }
+
     styleEl.textContent = css;
     if (document.head) document.head.appendChild(styleEl);
     else if (document.documentElement) document.documentElement.appendChild(styleEl);
@@ -269,6 +300,15 @@
       // A. 내부 링크나 정상 다운로드 링크(진짜 주소)는 무조건 안전하게 허용
       if (isInternal || isDownloadHost) {
         link.dataset.trustedUserClick = 'true';
+        return;
+      }
+
+      // A-1. javhdporn 사이트에서 외부 광고/트래킹 링크 클릭 원천 차단
+      if (isJavHDPornSite) {
+        e.preventDefault();
+        e.stopPropagation();
+        e.stopImmediatePropagation();
+        console.warn('[AdBlocker] javhdporn 외부 광고 링크 클릭 차단:', link.href);
         return;
       }
 
@@ -548,6 +588,10 @@
           // 중요 컨테이너, 레이아웃, 플레이어, 정상 콘텐츠 래퍼는 절대 부모 은닉하지 않음
           if (
             parent.id === 'sextb-player' || 
+            parent.id === 'video-player' || 
+            parent.id === 'video-player-area' || 
+            parent.classList.contains('video-player') || 
+            parent.classList.contains('responsive-player') || 
             parent.id === 'app' || 
             parent.id === 'root' || 
             parent.id === 'content' || 

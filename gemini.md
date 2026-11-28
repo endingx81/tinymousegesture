@@ -1,3 +1,4 @@
+
 # Antigravity (Gemini) Rules for Chrome Extension Development
 
 이 문서는 크롬 확장 프로그램 개발 및 타겟 웹사이트의 동작(DOM, JS)을 우회/수정할 때 발생할 수 있는 시행착오와 부작용을 방지하기 위한 절대 원칙입니다. **Antigravity(Gemini)는 코드를 작성하거나 수정할 때 다음 원칙을 반드시 준수해야 하며, 새로운 문제나 피드백이 발생할 때마다 이 문서를 스스로 갱신해야 합니다.**
@@ -109,6 +110,38 @@
   6. **[플레이어 클릭 가로채기 방어 및 동적 감지]**:
      - 웹 비디오 플레이어(#kt_player 등)는 클릭 시 재생/일시정지를 토글하므로, 스킵 버튼 클릭 시 캡처 단계(`addEventListener(..., true)`)에서 `stopPropagation()`, `stopImmediatePropagation()`, `preventDefault()`를 반드시 호출하여 오동작을 방지할 것.
      - 동적으로 생성되는 비디오 태그는 `MutationObserver`와 폴링 인터벌로 확실하게 탐색하여 주입할 것.
+
+---
+
+## 11. 동영상 사이트 플레이 버튼 클릭 시 팝언더/광고 팝업 차단 원칙 (javhdporn 등)
+- **현상**:
+  - 인라인 플레이어(`.play-button`, `.responsive-player`) 클릭 시 Adspyglass(`content-sync.xyz`), alaphoid, udzpel, whitetrafsa 등의 광고 스크립트가 플레이어 영역에 투명 팝언더 오버레이(`overlapPopunder`)를 씌우거나 클릭 리스너를 통해 `window.open`을 호출하여 새 창 광고를 띄움.
+  - 사용자가 재생 버튼을 직접 클릭하므로 정상적인 사용자 인터랙션(`isRecentInteraction`)으로 간주되어 `about:blank` 팝업 허용 조건을 뚫고 광고 창이 열리는 문제가 발생함.
+- **방어 및 개선 기제**:
+  1. **[도메인별 window.open 원천 차단]**:
+     - 페이지 내에서 직접 iframe(`playeriframe`)으로 영상을 로드하는 스트리밍 사이트(`javhdporn.` 등)는 `window.open`을 정상적으로 호출할 이유가 전혀 없음.
+     - MAIN world(`mrjavOverride.js`)에서 해당 도메인에 한해 `window.open`을 무조건 `fakeWindow`로 반환하여 새 창/탭 생성을 원천 봉쇄할 것.
+     - 동적 앵커 클릭(`HTMLAnchorElement.prototype.click`)에서도 해당 도메인의 외부 링크 클릭을 전면 차단할 것.
+  2. **[네트워크 레벨 광고 스크립트 차단 (`rules.json`)]**:
+     - `rules.json` 및 `blockedDomains`에 팝언더/광고 CDN 도메인(`content-sync.xyz`, `alaphoid.com`, `udzpel.com`, `whitetrafsa.com`, `jads.co`, `javhd-trk.com`)을 등록하여 팝언더 스크립트 다운로드 및 리스너 등록을 원천 차단할 것.
+  3. **[외부 링크 및 트래킹 버튼 차단]**:
+     - `adBlocker.js` 캡처 단계에서 외부 트래킹/광고 링크(`javhd-trk.com`, `#tracking-url` 등) 클릭을 가로채 즉각 차단(`preventDefault`, `stopPropagation`, `stopImmediatePropagation`)할 것.
+     - CSS 선택자를 통해 배너, 트래킹 버튼, 위젯 등을 완전히 숨길 것(`display: none !important`).
+  4. **[플레이어 컨테이너 부모 보호]**:
+     - 광고 제거 로직(`removeAdWidgets`) 실행 시 `#video-player`, `#video-player-area`, `.video-player`, `.responsive-player` 등 정상 플레이어 컨테이너가 부모 은닉 대상에 포함되지 않도록 안전 가드를 보장할 것.
+
+---
+
+## 12. Base64 디코딩 및 클립보드 연동 원칙
+- **현상 및 주의사항**:
+  - 브라우저 기본 `atob()`는 Latin-1 문자열로만 파싱하므로, 한글/한자/이모지 등 UTF-8 멀티바이트 문자가 포함된 Base64를 디코딩할 때 깨짐(Malformed/Mojibake) 현상이 발생함.
+  - 웹상에서 공유되는 링크는 URL-Safe Base64(`-`, `_`), 패딩 누락(`=`), URL 인코딩(`%3D`), 데이터 URI 접두사(`data:...;base64,`), 공백/개행이 섞여 있는 경우가 빈번함.
+- **방어 및 표준 처리 기제**:
+  1. **[UTF-8 TextDecoder 필수 사용]**: `atob` 결과를 바이트 배열(`Uint8Array`)로 변환한 후 `new TextDecoder('utf-8').decode(bytes)`를 통해 완전한 다국어 텍스트 복원을 보장할 것.
+  2. **[전처리 정규화]**: URL 인코딩 해제(`decodeURIComponent`), 데이터 URI 접두사 제거, 공백 제거, URL-Safe 변환(`-` -> `+`, `_` -> `/`), 4바이트 배수 맞춤 패딩(`=`)을 필수 적용할 것.
+  3. **[클립보드 및 URL 인터랙션 지원]**: 디코딩 성공 시 `navigator.clipboard.writeText`로 자동 복사 편의성을 제공하고, 디코딩된 결과가 `http://`, `https://`, `magnet:?`인 경우 원클릭 이동(새 탭 또는 마그넷 실행) 버튼을 제공할 것.
+
+
 
 
 

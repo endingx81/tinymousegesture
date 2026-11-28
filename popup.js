@@ -11,6 +11,13 @@ class PopupManager {
     this.twitterSkipTimeSaveButton = null;
     this.adBlockerToggle = null;
     this.dcRedirectToggle = null;
+    this.base64Input = null;
+    this.base64DecodeBtn = null;
+    this.base64ResultArea = null;
+    this.base64Output = null;
+    this.base64Status = null;
+    this.base64CopyBtn = null;
+    this.base64OpenBtn = null;
     this.lastSavedPrefix = '';
     this.lastSavedSkipTime = 5;
     this.lastSavedTwitterSkipTime = 10;
@@ -29,6 +36,13 @@ class PopupManager {
       this.twitterSkipTimeSaveButton = document.getElementById('twitterSkipTimeSaveButton');
       this.adBlockerToggle = document.getElementById('adBlockerToggle');
       this.dcRedirectToggle = document.getElementById('dcRedirectToggle');
+      this.base64Input = document.getElementById('base64Input');
+      this.base64DecodeBtn = document.getElementById('base64DecodeBtn');
+      this.base64ResultArea = document.getElementById('base64ResultArea');
+      this.base64Output = document.getElementById('base64Output');
+      this.base64Status = document.getElementById('base64Status');
+      this.base64CopyBtn = document.getElementById('base64CopyBtn');
+      this.base64OpenBtn = document.getElementById('base64OpenBtn');
       
       if (!this.toggleSwitch || !this.searchPrefix || !this.saveButton || 
           !this.skipTimeInput || !this.skipTimeSaveButton || 
@@ -95,7 +109,11 @@ class PopupManager {
         'dcRedirectText': 'dcRedirectText',
         'bookmarkCleanerTitle': 'bookmarkCleanerTitle',
         'bookmarkCleanerDesc': 'bookmarkCleanerDesc',
-        'openBookmarkCleanerBtn': 'bookmarkCleanerOpenBtn'
+        'openBookmarkCleanerBtn': 'bookmarkCleanerOpenBtn',
+        'base64DecodeTitle': 'base64DecodeTitle',
+        'base64DecodeBtn': 'base64DecodeBtn',
+        'base64CopyBtn': 'base64CopyBtn',
+        'base64OpenBtn': 'base64OpenBtn'
       };
 
       Object.entries(elements).forEach(([id, key]) => {
@@ -134,6 +152,7 @@ class PopupManager {
 
       // 버튼 텍스트 설정
       if (this.searchPrefix) this.searchPrefix.placeholder = getMessage('searchPrefixPlaceholder');
+      if (this.base64Input) this.base64Input.placeholder = getMessage('base64InputPlaceholder');
       if (this.saveButton) this.saveButton.textContent = getMessage('saveButton');
       if (this.skipTimeSaveButton) this.skipTimeSaveButton.textContent = getMessage('saveButton');
       if (this.twitterSkipTimeSaveButton) this.twitterSkipTimeSaveButton.textContent = getMessage('saveButton');
@@ -181,6 +200,23 @@ class PopupManager {
         chrome.tabs.create({ url: chrome.runtime.getURL('bookmarkCleaner.html') });
         window.close();
       });
+    }
+    if (this.base64DecodeBtn) {
+      this.base64DecodeBtn.addEventListener('click', this.handleBase64Decode.bind(this));
+    }
+    if (this.base64Input) {
+      this.base64Input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          this.handleBase64Decode();
+        }
+      });
+    }
+    if (this.base64CopyBtn) {
+      this.base64CopyBtn.addEventListener('click', this.handleBase64Copy.bind(this));
+    }
+    if (this.base64OpenBtn) {
+      this.base64OpenBtn.addEventListener('click', this.handleBase64Open.bind(this));
     }
   }
 
@@ -394,6 +430,108 @@ class PopupManager {
     } catch (error) {
       console.error('디시인사이드 리다이렉트 상태 변경 오류:', error);
       e.target.checked = !e.target.checked;
+    }
+  }
+
+  decodeBase64(input) {
+    if (!input || typeof input !== 'string') return null;
+    let clean = input.trim();
+    // Remove data URL prefix if present e.g. data:text/plain;base64,
+    clean = clean.replace(/^data:[^;]+;base64,/, '');
+    // URL decode if percent-encoded
+    try {
+      if (clean.includes('%')) {
+        clean = decodeURIComponent(clean);
+      }
+    } catch (e) {}
+    // Remove whitespace and newlines
+    clean = clean.replace(/\s+/g, '');
+    // Support URL-safe Base64 (- and _ instead of + and /)
+    clean = clean.replace(/-/g, '+').replace(/_/g, '/');
+    // Fix missing padding
+    while (clean.length % 4 !== 0) {
+      clean += '=';
+    }
+    // Validate characters
+    if (!/^[A-Za-z0-9+/=]+$/.test(clean)) {
+      return null;
+    }
+    try {
+      const binaryStr = atob(clean);
+      const bytes = new Uint8Array(binaryStr.length);
+      for (let i = 0; i < binaryStr.length; i++) {
+        bytes[i] = binaryStr.charCodeAt(i);
+      }
+      return new TextDecoder('utf-8', { fatal: false }).decode(bytes);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  async handleBase64Decode() {
+    if (!this.base64Input) return;
+    const rawVal = this.base64Input.value.trim();
+    if (!rawVal) return;
+
+    const decoded = this.decodeBase64(rawVal);
+    if (!decoded) {
+      if (this.base64ResultArea) this.base64ResultArea.style.display = 'flex';
+      if (this.base64Output) {
+        this.base64Output.value = '';
+        this.base64Output.placeholder = getMessage('base64Invalid');
+      }
+      if (this.base64Status) {
+        this.base64Status.textContent = getMessage('base64Invalid');
+        this.base64Status.style.color = '#d93025';
+      }
+      if (this.base64OpenBtn) this.base64OpenBtn.style.display = 'none';
+      return;
+    }
+
+    if (this.base64ResultArea) this.base64ResultArea.style.display = 'flex';
+    if (this.base64Output) {
+      this.base64Output.value = decoded;
+    }
+
+    // Auto copy to clipboard
+    try {
+      await navigator.clipboard.writeText(decoded);
+      if (this.base64Status) {
+        this.base64Status.textContent = getMessage('base64Copied');
+        this.base64Status.style.color = '#1e8e3e';
+      }
+    } catch (e) {
+      if (this.base64Status) {
+        this.base64Status.textContent = '';
+      }
+    }
+
+    // Check if decoded text is a URL or magnet link
+    const isUrl = /^https?:\/\//i.test(decoded) || /^magnet:\?/i.test(decoded);
+    if (this.base64OpenBtn) {
+      this.base64OpenBtn.style.display = isUrl ? 'inline-block' : 'none';
+    }
+  }
+
+  async handleBase64Copy() {
+    if (!this.base64Output || !this.base64Output.value) return;
+    try {
+      await navigator.clipboard.writeText(this.base64Output.value);
+      if (this.base64Status) {
+        this.base64Status.textContent = getMessage('base64Copied');
+        this.base64Status.style.color = '#1e8e3e';
+      }
+    } catch (e) {
+      console.error('클립보드 복사 실패:', e);
+    }
+  }
+
+  handleBase64Open() {
+    if (!this.base64Output) return;
+    const text = this.base64Output.value.trim();
+    if (!text) return;
+    if (/^https?:\/\//i.test(text) || /^magnet:\?/i.test(text)) {
+      chrome.tabs.create({ url: text });
     }
   }
   

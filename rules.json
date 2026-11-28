@@ -69,7 +69,13 @@
         "1vtkmu16.xyz",
         "werefilledwit.org",
         "deofleadyetca.org",
-        "unlockr.app"
+        "unlockr.app",
+        "content-sync.xyz",
+        "alaphoid.com",
+        "udzpel.com",
+        "whitetrafsa.com",
+        "jads.co",
+        "javhd-trk.com"
       ],
       "resourceTypes": ["main_frame", "sub_frame", "script", "xmlhttprequest", "image", "media"]
     }
@@ -146,6 +152,51 @@
     "condition": {
       "urlFilter": "*/asg_*.js*",
       "resourceTypes": ["script"]
+    }
+  },
+  {
+    "id": 11,
+    "priority": 1,
+    "action": { "type": "block" },
+    "condition": {
+      "urlFilter": "*content-sync.xyz*",
+      "resourceTypes": ["main_frame", "sub_frame", "script", "xmlhttprequest", "image", "media"]
+    }
+  },
+  {
+    "id": 12,
+    "priority": 1,
+    "action": { "type": "block" },
+    "condition": {
+      "urlFilter": "*alaphoid.com*",
+      "resourceTypes": ["main_frame", "sub_frame", "script", "xmlhttprequest", "image", "media"]
+    }
+  },
+  {
+    "id": 13,
+    "priority": 1,
+    "action": { "type": "block" },
+    "condition": {
+      "urlFilter": "*udzpel.com*",
+      "resourceTypes": ["main_frame", "sub_frame", "script", "xmlhttprequest", "image", "media"]
+    }
+  },
+  {
+    "id": 14,
+    "priority": 1,
+    "action": { "type": "block" },
+    "condition": {
+      "urlFilter": "*whitetrafsa.com*",
+      "resourceTypes": ["main_frame", "sub_frame", "script", "xmlhttprequest", "image", "media"]
+    }
+  },
+  {
+    "id": 15,
+    "priority": 1,
+    "action": { "type": "block" },
+    "condition": {
+      "urlFilter": "*javhd-trk.com*",
+      "resourceTypes": ["main_frame", "sub_frame", "script", "xmlhttprequest", "image", "media"]
     }
   }
 ]

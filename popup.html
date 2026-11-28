@@ -152,6 +152,128 @@
     .open-cleaner-button:hover {
       background: #1557b0;
     }
+
+    .base64-section {
+      margin-bottom: 16px;
+      padding: 10px;
+      border-radius: 4px;
+      background: #f8f9fa;
+      border: 1px solid #e8eaed;
+    }
+
+    .base64-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .base64-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: #333;
+    }
+
+    .base64-input-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .base64-input-row input {
+      flex: 1;
+      min-width: 0;
+      padding: 6px 8px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-size: 12px;
+      outline: none;
+    }
+
+    .base64-input-row input:focus {
+      border-color: #4285f4;
+    }
+
+    .base64-decode-btn {
+      padding: 6px 12px;
+      border: none;
+      border-radius: 4px;
+      background: #4285f4;
+      color: white;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 500;
+      white-space: nowrap;
+      transition: background 0.2s;
+    }
+
+    .base64-decode-btn:hover {
+      background: #3367d6;
+    }
+
+    .base64-result {
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      background: #ffffff;
+      padding: 8px;
+      border-radius: 4px;
+      border: 1px solid #dadce0;
+    }
+
+    .base64-textarea {
+      width: 100%;
+      box-sizing: border-box;
+      resize: vertical;
+      min-height: 48px;
+      max-height: 120px;
+      padding: 6px;
+      font-size: 12px;
+      line-height: 1.4;
+      border: 1px solid #e0e0e0;
+      border-radius: 3px;
+      font-family: monospace, -apple-system, sans-serif;
+      background: #fafafa;
+      word-break: break-all;
+    }
+
+    .base64-action-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .base64-status {
+      font-size: 11px;
+      color: #1e8e3e;
+      font-weight: 500;
+    }
+
+    .base64-action-btn {
+      padding: 4px 8px;
+      border: 1px solid #dadce0;
+      border-radius: 3px;
+      background: #fff;
+      color: #3c4043;
+      font-size: 11px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .base64-action-btn:hover {
+      background: #f1f3f4;
+    }
+
+    .base64-open-btn {
+      background: #e8f0fe;
+      color: #1a73e8;
+      border-color: #d2e3fc;
+      font-weight: 500;
+    }
+
+    .base64-open-btn:hover {
+      background: #d2e3fc;
+    }
   </style>
 </head>
 <body>
@@ -197,6 +319,25 @@
       <input type="checkbox" id="dcRedirectToggle">
       <span class="slider"></span>
     </label>
+  </div>
+  <div class="base64-section">
+    <div class="base64-header">
+      <span class="base64-title" id="base64DecodeTitle">Base64 → 텍스트 (디코딩)</span>
+    </div>
+    <div class="base64-input-row">
+      <input type="text" id="base64Input" placeholder="Base64 문자열 붙여넣기">
+      <button id="base64DecodeBtn" class="base64-decode-btn">디코딩</button>
+    </div>
+    <div id="base64ResultArea" class="base64-result">
+      <textarea id="base64Output" class="base64-textarea" readonly rows="2"></textarea>
+      <div class="base64-action-bar">
+        <span id="base64Status" class="base64-status"></span>
+        <div style="display: flex; gap: 6px;">
+          <button id="base64CopyBtn" class="base64-action-btn">복사</button>
+          <button id="base64OpenBtn" class="base64-action-btn base64-open-btn" style="display: none;">열기</button>
+        </div>
+      </div>
+    </div>
   </div>
   <div class="cleaner-item">
     <div class="cleaner-info">
